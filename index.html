@@ -199,7 +199,7 @@
     </div>
 
     <script>
-        // ⚠️ INCOLLA QUI IL TUO URL DI FIREBASE (senza barra finale)
+        // URL del tuo Firebase Realtime Database
         const FIREBASE_URL = "https://cene-italia-default-rtdb.europe-west1.firebasedatabase.app"; 
 
         const COPPIE = ["Cona Pruneti", "Raspolini Serboli", "Ignesti Chiesi", "Goti Madonia", "Caiazzo Dini"];
@@ -233,7 +233,6 @@
         async function init() {
             await caricaDaCloud();
             
-            // Controlla se stiamo aprendo una cena appena estratta o salvata
             const savedLocal = localStorage.getItem('giroItaliaTavolaTemp');
             if (savedLocal) {
                 try {
@@ -247,9 +246,8 @@
 
             renderTabs(); renderPiatti(); renderStorico(); renderStats();
             
-            // Polling per aggiornamenti in tempo reale (ogni 15 sec)
             setInterval(async () => {
-                if (state.regioneInCorso) return; // Non ricaricare se stai compilando
+                if (state.regioneInCorso) return;
                 await caricaDaCloud();
                 renderTabs();
                 renderStorico();
@@ -257,14 +255,12 @@
             }, 15000);
         }
 
-        // --- FUNZIONI CLOUD ---
         async function caricaDaCloud() {
             const statusEl = document.getElementById('sync-status');
             
-            if (FIREBASE_URL === "https://cene-italia-default-rtdb.europe-west1.firebasedatabase.app") {
+            if (FIREBASE_URL === "IL_TUO_URL_QUI") {
                 statusEl.innerText = "⚠️ Modalità Locale (i dati non sono condivisi)";
                 statusEl.style.color = "orange";
-                // Fallback locale
                 const saved = localStorage.getItem('giroItaliaTavola');
                 if (saved) {
                     try {
@@ -280,18 +276,20 @@
                 const data = await res.json();
                 if (data && Array.isArray(data)) {
                     state.cene = data;
+                } else if (data === null) {
+                    state.cene = []; // Database vuoto
                 }
                 statusEl.innerText = "☁️ Sincronizzato con il Cloud";
                 statusEl.style.color = "var(--secondary)";
             } catch (e) {
                 console.error("Errore caricamento cloud:", e);
-                statusEl.innerText = "Errore di connessione al Cloud";
+                statusEl.innerText = "❌ Errore di connessione al Cloud";
                 statusEl.style.color = "red";
             }
         }
 
         async function salvaSuCloud() {
-            if (FIREBASE_URL === "https://cene-italia-default-rtdb.europe-west1.firebasedatabase.app") {
+            if (FIREBASE_URL === "IL_TUO_URL_QUI") {
                 localStorage.setItem('giroItaliaTavola', JSON.stringify({ cene: state.cene }));
                 return;
             }
@@ -307,7 +305,6 @@
             }
         }
 
-        // --- INTERFACCIA E LOGICA ---
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
@@ -333,7 +330,6 @@
             container.innerHTML = '';
 
             if (state.regioneInCorso && state.assegnazioniInCorso.length > 0) {
-                // C'è un'estrazione in corso non confermata
                 cenaIniziale.style.display = 'none';
                 cenaRisultato.style.display = 'block';
                 btnSalva.style.display = 'block';
@@ -361,7 +357,6 @@
                 btnMenuCompleto.setAttribute('onclick', `suggerisciMenuCompleto('${state.regioneInCorso}')`);
 
             } else if (state.cene.length > 0) {
-                // Mostra l'ultima cena salvata (La prossima cena)
                 cenaIniziale.style.display = 'none';
                 cenaRisultato.style.display = 'block';
                 btnSalva.style.display = 'none';
@@ -390,7 +385,6 @@
                 btnMenuCompleto.setAttribute('onclick', `suggerisciMenuCompleto('${ultimaCena.regione}')`);
 
             } else {
-                // Nessuna cena
                 cenaIniziale.style.display = 'block';
                 cenaRisultato.style.display = 'none';
             }
@@ -408,7 +402,6 @@
             state.regioneInCorso = disponibili[Math.floor(Math.random() * disponibili.length)];
             state.assegnazioniInCorso = calcolaAssegnazioni();
             
-            // Salva temporaneamente in locale per resistere al refresh
             localStorage.setItem('giroItaliaTavolaTemp', JSON.stringify({ regioneInCorso: state.regioneInCorso, assegnazioniInCorso: state.assegnazioniInCorso }));
             
             renderTabs();
