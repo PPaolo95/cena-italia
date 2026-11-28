@@ -193,7 +193,7 @@
         <div class="modal-content">
             <button class="close-btn" onclick="chiudiModale()">×</button>
             <h3 id="modal-title" style="font-family: 'Playfair Display'; color: var(--primary); margin-bottom: 1rem;">Idee per il menù</h3>
-            <p style="font-size: 0.9rem; margin-bottom: 1.5rem; font-style: italic; color: var(--secondary);">Ecco le nostre proposte tipiche. Scegliete quella che più vi ispira (o fate di testa vostra!).</p>
+            <p style="font-size: 0.9rem; margin-bottom: 1.5rem; font-style: italic; color: var(--secondary);">Ecco alcune proposte tipiche. Scegliete quella che più vi ispira (o fate di testa vostra!).</p>
             <div id="modal-piatti-list"></div>
         </div>
     </div>
@@ -205,152 +205,293 @@
         const PORTATE = ["Antipasto", "Primo", "Secondo", "Contorno", "Dolce"];
         const REGIONI = ["Abruzzo", "Basilicata", "Calabria", "Campania", "Emilia-Romagna", "Friuli-Venezia Giulia", "Lazio", "Liguria", "Lombardia", "Marche", "Molise", "Piemonte", "Puglia", "Sardegna", "Sicilia", "Toscana", "Trentino-Alto Adige", "Umbria", "Valle d'Aosta", "Veneto"];
 
-        // DATABASE AMPLIATO CON VERI PIATTI TIPICI REGIONALI
+        // DATABASE AMPLIATO CON OLTRE 150 PIATTI TIPICI REGIONALI AUTENTICI
         const PIATTI = [
-            // ABRUZZO
+            // --- ABRUZZO ---
+            { nome: "Pizz'onta Abruzzese", regione: "Abruzzo", portata: "Antipasto" },
+            { nome: "Bruschetta alla Salsiccia di Fegato e Pecorino", regione: "Abruzzo", portata: "Antipasto" },
+            { nome: "Pallotte cacio e ova", regione: "Abruzzo", portata: "Antipasto" },
+            { nome: "Spaghetti alla Chitarra con Pallottine d'Agnello", regione: "Abruzzo", portata: "Primo" },
+            { nome: "Tagliatelle al ragù di cinghiale", regione: "Abruzzo", portata: "Primo" },
+            { nome: "Sagne e fagioli", regione: "Abruzzo", portata: "Primo" },
             { nome: "Arrosticini", regione: "Abruzzo", portata: "Secondo" },
-            { nome: "Spaghetti alla chitarra al ragù", regione: "Abruzzo", portata: "Primo" },
-            { nome: "Pallotte cacio e ova", regione: "Abruzzo", portata: "Secondo" },
+            { nome: "Pecora alla callara", regione: "Abruzzo", portata: "Secondo" },
+            { nome: "Baccalà alla sangro", regione: "Abruzzo", portata: "Secondo" },
+            { nome: "Broccoli al limone", regione: "Abruzzo", portata: "Contorno" },
+            { nome: "Fave con guanciale", regione: "Abruzzo", portata: "Contorno" },
+            { nome: "Ferratelle", regione: "Abruzzo", portata: "Dolce" },
+            { nome: "Pepatelli", regione: "Abruzzo", portata: "Dolce" },
             { nome: "Parrozzo", regione: "Abruzzo", portata: "Dolce" },
-            { nome: "Pecorino d'Abruzzo con miele", regione: "Abruzzo", portata: "Antipasto" },
 
-            // BASILICATA
+            // --- BASILICATA ---
             { nome: "Peperoni cruschi", regione: "Basilicata", portata: "Antipasto" },
+            { nome: "Sformatini di baccalà e patate", regione: "Basilicata", portata: "Antipasto" },
+            { nome: "Ferricelli con sugo di salsiccia pezzente e rafano", regione: "Basilicata", portata: "Primo" },
+            { nome: "Strascinati con mollica e peperoni cruschi", regione: "Basilicata", portata: "Primo" },
             { nome: "Pasta con i peperoni cruschi", regione: "Basilicata", portata: "Primo" },
+            { nome: "Pignata di Pecora", regione: "Basilicata", portata: "Secondo" },
             { nome: "Baccalà alla potentina", regione: "Basilicata", portata: "Secondo" },
-            { nome: "Gligliate", regione: "Basilicata", portata: "Dolce" },
+            { nome: "Arista di maiale con arance fritte di Tursi", regione: "Basilicata", portata: "Secondo" },
             { nome: "Lampascioni sott'olio", regione: "Basilicata", portata: "Contorno" },
+            { nome: "Gligliate", regione: "Basilicata", portata: "Dolce" },
+            { nome: "Piccilatiedd", regione: "Basilicata", portata: "Dolce" },
+            { nome: "Taralli con naspro", regione: "Basilicata", portata: "Dolce" },
 
-            // CALABRIA
+            // --- CALABRIA ---
             { nome: "Nduja con pane casereccio", regione: "Calabria", portata: "Antipasto" },
+            { nome: "Crostini con nduja e ricotta", regione: "Calabria", portata: "Antipasto" },
+            { nome: "Bruschette al pomodoro con la cipolla di Tropea", regione: "Calabria", portata: "Antipasto" },
             { nome: "Fileja 'mpacchiuse", regione: "Calabria", portata: "Primo" },
+            { nome: "Paccheri alla nduja", regione: "Calabria", portata: "Primo" },
+            { nome: "Cavatelli con 'nduja e pomodoro", regione: "Calabria", portata: "Primo" },
             { nome: "Pesce spada alla ghiotta", regione: "Calabria", portata: "Secondo" },
-            { nome: "Mostaccioli calabresi", regione: "Calabria", portata: "Dolce" },
+            { nome: "Morzeddhu catanzarese", regione: "Calabria", portata: "Secondo" },
+            { nome: "Capretto al forno alle erbe selvatiche", regione: "Calabria", portata: "Secondo" },
             { nome: "Melanzane alla calabrese", regione: "Calabria", portata: "Contorno" },
+            { nome: "Mostaccioli calabresi", regione: "Calabria", portata: "Dolce" },
+            { nome: "Scillatelle", regione: "Calabria", portata: "Dolce" },
 
-            // CAMPANIA
+            // --- CAMPANIA ---
             { nome: "Mozzarella di bufala e pomodorini", regione: "Campania", portata: "Antipasto" },
+            { nome: "Insalata caprese", regione: "Campania", portata: "Antipasto" },
+            { nome: "Crocchè di patate", regione: "Campania", portata: "Antipasto" },
+            { nome: "Frittelle di fiori di zucca", regione: "Campania", portata: "Antipasto" },
+            { nome: "Spaghetti alle vongole", regione: "Campania", portata: "Primo" },
             { nome: "Genovese", regione: "Campania", portata: "Primo" },
+            { nome: "Gnocchi alla sorrentina", regione: "Campania", portata: "Primo" },
+            { nome: "Lasagna alla napoletana", regione: "Campania", portata: "Primo" },
             { nome: "Parmigiana di melanzane", regione: "Campania", portata: "Secondo" },
-            { nome: "Babà al rum", regione: "Campania", portata: "Dolce" },
+            { nome: "Polpette al ragù", regione: "Campania", portata: "Secondo" },
+            { nome: "Baccalà alla napoletana", regione: "Campania", portata: "Secondo" },
             { nome: "Friarielli in padella", regione: "Campania", portata: "Contorno" },
+            { nome: "Babà al rum", regione: "Campania", portata: "Dolce" },
+            { nome: "Torta Caprese", regione: "Campania", portata: "Dolce" },
+            { nome: "Zeppole di San Giuseppe", regione: "Campania", portata: "Dolce" },
 
-            // EMILIA-ROMAGNA
+            // --- EMILIA-ROMAGNA ---
             { nome: "Tigelle e gnocco fritto con salumi", regione: "Emilia-Romagna", portata: "Antipasto" },
+            { nome: "Erbazzone", regione: "Emilia-Romagna", portata: "Antipasto" },
+            { nome: "Borlenghi", regione: "Emilia-Romagna", portata: "Antipasto" },
             { nome: "Tortellini in brodo", regione: "Emilia-Romagna", portata: "Primo" },
+            { nome: "Cappelletti in brodo", regione: "Emilia-Romagna", portata: "Primo" },
+            { nome: "Passatelli in brodo", regione: "Emilia-Romagna", portata: "Primo" },
+            { nome: "Tagliatelle al ragù", regione: "Emilia-Romagna", portata: "Primo" },
+            { nome: "Lasagne alla bolognese", regione: "Emilia-Romagna", portata: "Primo" },
             { nome: "Cotoletta alla bolognese", regione: "Emilia-Romagna", portata: "Secondo" },
             { nome: "Zuppa inglese", regione: "Emilia-Romagna", portata: "Dolce" },
-            { nome: "Erbazzone", regione: "Emilia-Romagna", portata: "Contorno" },
+            { nome: "Ciambella romagnola", regione: "Emilia-Romagna", portata: "Dolce" },
 
-            // FRIULI-VENEZIA GIULIA
+            // --- FRIULI-VENEZIA GIULIA ---
             { nome: "Prosciutto San Daniele", regione: "Friuli-Venezia Giulia", portata: "Antipasto" },
-            { nome: "Fusi con capuzi", regione: "Friuli-Venezia Giulia", portata: "Primo" },
-            { nome: "Frico", regione: "Friuli-Venezia Giulia", portata: "Secondo" },
+            { nome: "Frico", regione: "Friuli-Venezia Giulia", portata: "Antipasto" },
+            { nome: "Toc' in braide", regione: "Friuli-Venezia Giulia", portata: "Antipasto" },
+            { nome: "Brovada e pistùm", regione: "Friuli-Venezia Giulia", portata: "Primo" },
+            { nome: "Cjarsons", regione: "Friuli-Venezia Giulia", portata: "Primo" },
+            { nome: "Gnocchi di susine", regione: "Friuli-Venezia Giulia", portata: "Primo" },
+            { nome: "Jota triestina", regione: "Friuli-Venezia Giulia", portata: "Primo" },
+            { nome: "Blecs", regione: "Friuli-Venezia Giulia", portata: "Primo" },
+            { nome: "Boreto", regione: "Friuli-Venezia Giulia", portata: "Secondo" },
             { nome: "Gubana", regione: "Friuli-Venezia Giulia", portata: "Dolce" },
-            { nome: "Jota", regione: "Friuli-Venezia Giulia", portata: "Primo" },
+            { nome: "Strudel di mele", regione: "Friuli-Venezia Giulia", portata: "Dolce" },
 
-            // LAZIO
+            // --- LAZIO ---
             { nome: "Supplì al telefono", regione: "Lazio", portata: "Antipasto" },
+            { nome: "Fiori di zucca fritti", regione: "Lazio", portata: "Antipasto" },
+            { nome: "Porchetta di Ariccia", regione: "Lazio", portata: "Antipasto" },
             { nome: "Spaghetti alla Carbonara", regione: "Lazio", portata: "Primo" },
+            { nome: "Bucatini all'Amatriciana", regione: "Lazio", portata: "Primo" },
+            { nome: "Gnocchi alla romana", regione: "Lazio", portata: "Primo" },
+            { nome: "Abbacchio alla scottadito", regione: "Lazio", portata: "Secondo" },
             { nome: "Saltimbocca alla romana", regione: "Lazio", portata: "Secondo" },
-            { nome: "Maritozzo con la panna", regione: "Lazio", portata: "Dolce" },
+            { nome: "Coda alla vaccinara", regione: "Lazio", portata: "Secondo" },
+            { nome: "Carciofi alla romana", regione: "Lazio", portata: "Contorno" },
             { nome: "Puntarelle alla romana", regione: "Lazio", portata: "Contorno" },
+            { nome: "Maritozzo con la panna", regione: "Lazio", portata: "Dolce" },
+            { nome: "Crostata di ricotta", regione: "Lazio", portata: "Dolce" },
 
-            // LIGURIA
+            // --- LIGURIA ---
             { nome: "Focaccia di Recco", regione: "Liguria", portata: "Antipasto" },
-            { nome: "Trofie al pesto genovese", regione: "Liguria", portata: "Primo" },
-            { nome: "Coniglio alla ligure", regione: "Liguria", portata: "Secondo" },
-            { nome: "Pandolce genovese", regione: "Liguria", portata: "Dolce" },
             { nome: "Farinata di ceci", regione: "Liguria", portata: "Antipasto" },
+            { nome: "Acciughe al verde", regione: "Liguria", portata: "Antipasto" },
+            { nome: "Cappon magro", regione: "Liguria", portata: "Antipasto" },
+            { nome: "Trofie al pesto genovese", regione: "Liguria", portata: "Primo" },
+            { nome: "Pansoti in salsa di noci", regione: "Liguria", portata: "Primo" },
+            { nome: "Corzetti", regione: "Liguria", portata: "Primo" },
+            { nome: "Coniglio alla ligure", regione: "Liguria", portata: "Secondo" },
+            { nome: "Stoccafisso in umido con patate", regione: "Liguria", portata: "Secondo" },
+            { nome: "Pandolce genovese", regione: "Liguria", portata: "Dolce" },
+            { nome: "Baci di Sanremo", regione: "Liguria", portata: "Dolce" },
 
-            // LOMBARDIA
+            // --- LOMBARDIA ---
             { nome: "Bresaola della Valtellina", regione: "Lombardia", portata: "Antipasto" },
+            { nome: "Sciatt", regione: "Lombardia", portata: "Antipasto" },
+            { nome: "Mondeghili", regione: "Lombardia", portata: "Antipasto" },
+            { nome: "Insalata di nervetti", regione: "Lombardia", portata: "Antipasto" },
             { nome: "Risotto alla milanese", regione: "Lombardia", portata: "Primo" },
-            { nome: "Ossobuco alla milanese", regione: "Lombardia", portata: "Secondo" },
-            { nome: "Panettone", regione: "Lombardia", portata: "Dolce" },
             { nome: "Pizzoccheri della Valtellina", regione: "Lombardia", portata: "Primo" },
+            { nome: "Casoncelli", regione: "Lombardia", portata: "Primo" },
+            { nome: "Agnolotti pavesi", regione: "Lombardia", portata: "Primo" },
+            { nome: "Ossobuco alla milanese", regione: "Lombardia", portata: "Secondo" },
+            { nome: "Cassoeula", regione: "Lombardia", portata: "Secondo" },
+            { nome: "Cotoletta alla milanese", regione: "Lombardia", portata: "Secondo" },
+            { nome: "Polenta", regione: "Lombardia", portata: "Contorno" },
+            { nome: "Panettone", regione: "Lombardia", portata: "Dolce" },
+            { nome: "Torta sbrisolona", regione: "Lombardia", portata: "Dolce" },
+            { nome: "Panna cotta", regione: "Lombardia", portata: "Dolce" },
 
-            // MARCHE
+            // --- MARCHE ---
             { nome: "Olive all'ascolana", regione: "Marche", portata: "Antipasto" },
-            { nome: "Vincisgrassi", regione: "Marche", portata: "Primo" },
-            { nome: "Brodetto all'anconetana", regione: "Marche", portata: "Secondo" },
             { nome: "Ciauscolo", regione: "Marche", portata: "Antipasto" },
+            { nome: "Formaggio di fossa", regione: "Marche", portata: "Antipasto" },
+            { nome: "Vincisgrassi", regione: "Marche", portata: "Primo" },
+            { nome: "Passatelli al brodo di pesce", regione: "Marche", portata: "Primo" },
+            { nome: "Maccheroncini di Campofilone", regione: "Marche", portata: "Primo" },
+            { nome: "Coniglio in porchetta", regione: "Marche", portata: "Secondo" },
+            { nome: "Brodetto all'anconetana", regione: "Marche", portata: "Secondo" },
+            { nome: "Agnello marinato", regione: "Marche", portata: "Secondo" },
             { nome: "Crescia sfogliata", regione: "Marche", portata: "Contorno" },
+            { nome: "Rocciata", regione: "Marche", portata: "Dolce" },
+            { nome: "Cavallucci", regione: "Marche", portata: "Dolce" },
 
-            // MOLISE
+            // --- MOLISE ---
+            { nome: "Pallotte cacio e ova", regione: "Molise", portata: "Antipasto" },
+            { nome: "Panonta", regione: "Molise", portata: "Antipasto" },
+            { nome: "Scattone", regione: "Molise", portata: "Antipasto" },
+            { nome: "Pizza di mais", regione: "Molise", portata: "Antipasto" },
+            { nome: "Calcioni", regione: "Molise", portata: "Antipasto" },
             { nome: "Cavatelli alla molisana", regione: "Molise", portata: "Primo" },
+            { nome: "Maccheroni alla chitarra", regione: "Molise", portata: "Primo" },
+            { nome: "Sagne e fagioli", regione: "Molise", portata: "Primo" },
             { nome: "Pampanella", regione: "Molise", portata: "Secondo" },
+            { nome: "Coniglio alla cacciatora", regione: "Molise", portata: "Secondo" },
             { nome: "Caragnoli", regione: "Molise", portata: "Dolce" },
             { nome: "Pizza con le noci", regione: "Molise", portata: "Dolce" },
-            { nome: "Sagne e fagioli", regione: "Molise", portata: "Primo" },
+            { nome: "Mostaccioli", regione: "Molise", portata: "Dolce" },
 
-            // PIEMONTE
+            // --- PIEMONTE ---
             { nome: "Vitello tonnato", regione: "Piemonte", portata: "Antipasto" },
+            { nome: "Insalata russa", regione: "Piemonte", portata: "Antipasto" },
+            { nome: "Acciughe al verde", regione: "Piemonte", portata: "Antipasto" },
+            { nome: "Carpionato di zucchine", regione: "Piemonte", portata: "Antipasto" },
+            { nome: "Agnolotti del Plin", regione: "Piemonte", portata: "Primo" },
             { nome: "Tajarin al burro e salvia", regione: "Piemonte", portata: "Primo" },
+            { nome: "Gnocchi alla bava", regione: "Piemonte", portata: "Primo" },
+            { nome: "Risotto ai funghi porcini", regione: "Piemonte", portata: "Primo" },
             { nome: "Brasato al Barolo", regione: "Piemonte", portata: "Secondo" },
-            { nome: "Bonet", regione: "Piemonte", portata: "Dolce" },
+            { nome: "Bollito misto", regione: "Piemonte", portata: "Secondo" },
             { nome: "Bagna cauda", regione: "Piemonte", portata: "Contorno" },
+            { nome: "Bonet", regione: "Piemonte", portata: "Dolce" },
+            { nome: "Panna cotta", regione: "Piemonte", portata: "Dolce" },
+            { nome: "Gianduiotti", regione: "Piemonte", portata: "Dolce" },
 
-            // PUGLIA
+            // --- PUGLIA ---
             { nome: "Friselle con pomodorini", regione: "Puglia", portata: "Antipasto" },
+            { nome: "Focaccia pugliese", regione: "Puglia", portata: "Antipasto" },
+            { nome: "Burrata", regione: "Puglia", portata: "Antipasto" },
             { nome: "Orecchiette alle cime di rapa", regione: "Puglia", portata: "Primo" },
+            { nome: "Cavatelli", regione: "Puglia", portata: "Primo" },
+            { nome: "Strascinati", regione: "Puglia", portata: "Primo" },
             { nome: "Bombette di carne", regione: "Puglia", portata: "Secondo" },
-            { nome: "Pasticciotto leccese", regione: "Puglia", portata: "Dolce" },
+            { nome: "Agnello al forno", regione: "Puglia", portata: "Secondo" },
             { nome: "Peperoni alla pugliese", regione: "Puglia", portata: "Contorno" },
+            { nome: "Pasticciotto leccese", regione: "Puglia", portata: "Dolce" },
+            { nome: "Cartellate", regione: "Puglia", portata: "Dolce" },
 
-            // SARDEGNA
+            // --- SARDEGNA ---
             { nome: "Pane carasau e pecorino", regione: "Sardegna", portata: "Antipasto" },
+            { nome: "Burrida", regione: "Sardegna", portata: "Antipasto" },
             { nome: "Culurgiones", regione: "Sardegna", portata: "Primo" },
-            { nome: "Porceddu arrosto", regione: "Sardegna", portata: "Secondo" },
-            { nome: "Seadas", regione: "Sardegna", portata: "Dolce" },
             { nome: "Malloreddus alla campidanese", regione: "Sardegna", portata: "Primo" },
+            { nome: "Fregola con arselle", regione: "Sardegna", portata: "Primo" },
+            { nome: "Zuppa gallurese", regione: "Sardegna", portata: "Primo" },
+            { nome: "Porceddu arrosto", regione: "Sardegna", portata: "Secondo" },
+            { nome: "Trippa alla cagliaritana", regione: "Sardegna", portata: "Secondo" },
+            { nome: "Melanzane alla sarda", regione: "Sardegna", portata: "Contorno" },
+            { nome: "Seadas", regione: "Sardegna", portata: "Dolce" },
+            { nome: "Pardulas", regione: "Sardegna", portata: "Dolce" },
+            { nome: "Amaretti sardi", regione: "Sardegna", portata: "Dolce" },
 
-            // SICILIA
+            // --- SICILIA ---
             { nome: "Arancini al ragù", regione: "Sicilia", portata: "Antipasto" },
+            { nome: "Panelle", regione: "Sicilia", portata: "Antipasto" },
+            { nome: "Caponata siciliana", regione: "Sicilia", portata: "Antipasto" },
             { nome: "Pasta alla Norma", regione: "Sicilia", portata: "Primo" },
-            { nome: "Pesce spada alla palermitana", regione: "Sicilia", portata: "Secondo" },
+            { nome: "Pasta con le sarde", regione: "Sicilia", portata: "Primo" },
+            { nome: "Busiate al pesto trapanese", regione: "Sicilia", portata: "Primo" },
+            { nome: "Anelletti al forno", regione: "Sicilia", portata: "Primo" },
+            { nome: "Pesce spada alla ghiotta", regione: "Sicilia", portata: "Secondo" },
+            { nome: "Sarde a beccafico", regione: "Sicilia", portata: "Secondo" },
+            { nome: "Falsomagro", regione: "Sicilia", portata: "Secondo" },
             { nome: "Cannolo siciliano", regione: "Sicilia", portata: "Dolce" },
-            { nome: "Caponata siciliana", regione: "Sicilia", portata: "Contorno" },
+            { nome: "Cassata siciliana", regione: "Sicilia", portata: "Dolce" },
+            { nome: "Granita con brioche col tuppo", regione: "Sicilia", portata: "Dolce" },
 
-            // TOSCANA
-            { nome: "Crostini toscani con fegatini", regione: "Toscana", portata: "Antipasto" },
-            { nome: "Pici all'aglione", regione: "Toscana", portata: "Primo" },
+            // --- TOSCANA ---
+            { nome: "Crostini toscani di fegatini", regione: "Toscana", portata: "Antipasto" },
+            { nome: "Finocchiona", regione: "Toscana", portata: "Antipasto" },
+            { nome: "Pici alle briciole", regione: "Toscana", portata: "Primo" },
+            { nome: "Ribollita", regione: "Toscana", portata: "Primo" },
+            { nome: "Pappa al pomodoro", regione: "Toscana", portata: "Primo" },
+            { nome: "Testaroli", regione: "Toscana", portata: "Primo" },
+            { nome: "Pappardelle al ragù di cinghiale", regione: "Toscana", portata: "Primo" },
+            { nome: "Cacciucco alla livornese", regione: "Toscana", portata: "Secondo" },
             { nome: "Peposo dell'Impruneta", regione: "Toscana", portata: "Secondo" },
-            { nome: "Cantucci e Vin Santo", regione: "Toscana", portata: "Dolce" },
+            { nome: "Bistecca alla fiorentina", regione: "Toscana", portata: "Secondo" },
             { nome: "Fagioli all'uccelletto", regione: "Toscana", portata: "Contorno" },
+            { nome: "Cantucci e Vin Santo", regione: "Toscana", portata: "Dolce" },
+            { nome: "Panforte", regione: "Toscana", portata: "Dolce" },
 
-            // TRENTINO-ALTO ADIGE
+            // --- TRENTINO-ALTO ADIGE ---
             { nome: "Speck Alto Adige", regione: "Trentino-Alto Adige", portata: "Antipasto" },
             { nome: "Canederli in brodo", regione: "Trentino-Alto Adige", portata: "Primo" },
+            { nome: "Spätzle", regione: "Trentino-Alto Adige", portata: "Primo" },
+            { nome: "Schlutzkrapfen", regione: "Trentino-Alto Adige", portata: "Primo" },
+            { nome: "Gulasch alla tirolese", regione: "Trentino-Alto Adige", portata: "Secondo" },
+            { nome: "Carne salada", regione: "Trentino-Alto Adige", portata: "Secondo" },
             { nome: "Strudel di mele", regione: "Trentino-Alto Adige", portata: "Dolce" },
-            { nome: "Cervo alla tirolese", regione: "Trentino-Alto Adige", portata: "Secondo" },
-            { nome: "Spatzle", regione: "Trentino-Alto Adige", portata: "Primo" },
+            { nome: "Kaiserschmarren", regione: "Trentino-Alto Adige", portata: "Dolce" },
+            { nome: "Grostoli", regione: "Trentino-Alto Adige", portata: "Dolce" },
 
-            // UMBRIA (Ora c'è l'imbarazzo della scelta!)
+            // --- UMBRIA ---
             { nome: "Prosciutto di Norcia", regione: "Umbria", portata: "Antipasto" },
+            { nome: "Crostini al tartufo", regione: "Umbria", portata: "Antipasto" },
             { nome: "Strangozzi al tartufo nero", regione: "Umbria", portata: "Primo" },
             { nome: "Umbricelli alla norcina", regione: "Umbria", portata: "Primo" },
+            { nome: "Pappardelle alla lepre", regione: "Umbria", portata: "Primo" },
+            { nome: "Piccione alla ghiotta", regione: "Umbria", portata: "Secondo" },
             { nome: "Porchetta umbra", regione: "Umbria", portata: "Secondo" },
-            { nome: "Palomba alla ghiotta", regione: "Umbria", portata: "Secondo" },
             { nome: "Lenticchie di Castelluccio", regione: "Umbria", portata: "Contorno" },
             { nome: "Torciglione", regione: "Umbria", portata: "Dolce" },
             { nome: "Attorta", regione: "Umbria", portata: "Dolce" },
+            { nome: "Crescionda", regione: "Umbria", portata: "Dolce" },
 
-            // VALLE D'AOSTA
+            // --- VALLE D'AOSTA ---
             { nome: "Lardo di Arnad", regione: "Valle d'Aosta", portata: "Antipasto" },
-            { nome: "Carbonada", regione: "Valle d'Aosta", portata: "Secondo" },
             { nome: "Fontina DOP", regione: "Valle d'Aosta", portata: "Antipasto" },
+            { nome: "Fonduta valdostana", regione: "Valle d'Aosta", portata: "Antipasto" },
+            { nome: "Zuppa alla Valpellinentze", regione: "Valle d'Aosta", portata: "Primo" },
             { nome: "Seupa à la vapelenentse", regione: "Valle d'Aosta", portata: "Primo" },
+            { nome: "Carbonada", regione: "Valle d'Aosta", portata: "Secondo" },
+            { nome: "Polenta concia", regione: "Valle d'Aosta", portata: "Contorno" },
             { nome: "Tegole valdostane", regione: "Valle d'Aosta", portata: "Dolce" },
+            { nome: "Torta di riso", regione: "Valle d'Aosta", portata: "Dolce" },
 
-            // VENETO
+            // --- VENETO ---
             { nome: "Baccalà mantecato", regione: "Veneto", portata: "Antipasto" },
+            { nome: "Cicchetti veneziani", regione: "Veneto", portata: "Antipasto" },
+            { nome: "Sopressa", regione: "Veneto", portata: "Antipasto" },
             { nome: "Bigoli in salsa", regione: "Veneto", portata: "Primo" },
+            { nome: "Risotto al radicchio", regione: "Veneto", portata: "Primo" },
+            { nome: "Bigoli co l'arna", regione: "Veneto", portata: "Primo" },
+            { nome: "Risi e bisi", regione: "Veneto", portata: "Primo" },
             { nome: "Fegato alla veneziana", regione: "Veneto", portata: "Secondo" },
-            { nome: "Tiramisù", regione: "Veneto", portata: "Dolce" },
+            { nome: "Frittura di pesce", regione: "Veneto", portata: "Secondo" },
             { nome: "Radicchio alla trevigiana", regione: "Veneto", portata: "Contorno" },
-            
-            // CLASSICI ITALIANI (Solo come fallback universale)
+            { nome: "Tiramisù", regione: "Veneto", portata: "Dolce" },
+            { nome: "Pandoro", regione: "Veneto", portata: "Dolce" },
+            { nome: "Frittelle di mele", regione: "Veneto", portata: "Dolce" },
+
+            // --- CLASSICI ITALIANI (Fallback) ---
             { nome: "Tagliere di salumi e formaggi misti", regione: "Classico italiano", portata: "Antipasto" },
             { nome: "Bruschetta al pomodoro", regione: "Classico italiano", portata: "Antipasto" },
             { nome: "Pasta al pomodoro e basilico", regione: "Classico italiano", portata: "Primo" },
@@ -469,7 +610,7 @@
                             <div>
                                 <div class="menu-portata">
                                     ${ass.portata}
-                                    <span class="menu-hint">(tocca per 5 idee)</span>
+                                    <span class="menu-hint">(tocca per suggerimenti)</span>
                                 </div>
                             </div>
                             <div class="menu-coppia">${ass.coppia}</div>
@@ -497,7 +638,7 @@
                             <div>
                                 <div class="menu-portata">
                                     ${ass.portata}
-                                    <span class="menu-hint">(tocca per 5 idee)</span>
+                                    <span class="menu-hint">(tocca per suggerimenti)</span>
                                 </div>
                             </div>
                             <div class="menu-coppia">${ass.coppia}</div>
@@ -574,18 +715,14 @@
             renderTabs(); renderStorico(); renderStats();
         }
 
-        // --- LOGICA DI SELEZIONE PIATTI CORRETTA E BLINDATA ---
         function prendiPiatti(portata, regione, limite = 5) {
-            // 1. Cerca SOLO i piatti esatti della regione
             let risultati = PIATTI.filter(p => p.portata === portata && p.regione === regione);
             
-            // 2. Se mancano, aggiunge solo i piatti taggati "Classico italiano"
             if (risultati.length < limite) {
                 const classici = PIATTI.filter(p => p.portata === portata && p.regione === "Classico italiano");
                 risultati = [...risultati, ...classici];
             }
             
-            // 3. Rimuove eventuali duplicati e taglia al limite
             const unici = Array.from(new Set(risultati.map(p => p.nome))).map(nome => risultati.find(p => p.nome === nome));
             return unici.slice(0, limite);
         }
@@ -619,7 +756,7 @@
             const list = document.getElementById('modal-piatti-list');
             list.innerHTML = '';
             PORTATE.forEach(portata => {
-                const piatto = prendiPiatti(portata, regione, 1)[0]; // Prende solo il primo (che sarà regionale o classico)
+                const piatto = prendiPiatti(portata, regione, 1)[0];
                 if (piatto) {
                     const q = encodeURIComponent(`ricetta ${piatto.nome} ${piatto.regione !== 'Classico italiano' ? piatto.regione : ''}`);
                     list.innerHTML += `
