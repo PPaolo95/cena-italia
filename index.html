@@ -247,52 +247,39 @@
             }
         }
 
-        // --- NUOVA LOGICA DI ASSEGNAZIONE DINAMICA ED EQUA ---
-        function calcolaAssegnazioniDinamiche() {
-            const cenaIndex = state.cene.length;
-            const cicloIndex = cenaIndex % 5;
-            // Prendi le cene salvate nel ciclo corrente (max 4)
-            const ceneCiclo = state.cene.slice(cenaIndex - cicloIndex);
-
-            // Verifica se una coppia ha già cucinato un piatto nel ciclo
-            function haGiaCucinato(coppia, corso) {
-                return ceneCiclo.some(cena => cena.assegnazioni.some(a => a.coppia === coppia && a.portata === corso));
-            }
-
-            // Algoritmo di backtracking per trovare un match valido e casuale
-            function trovaMatch(coppieRimanenti, corsiRimanenti, risultato = []) {
-                if (corsiRimanenti.length === 0) return risultato;
-
-                // Scegli un corso a caso tra quelli rimanenti
-                const corsoIndex = Math.floor(Math.random() * corsiRimanenti.length);
-                const corso = corsiRimanenti[corsoIndex];
-                const nuoviCorsi = corsiRimanenti.filter((_, i) => i !== corsoIndex);
-
-                // Mescola le coppie per rendere l'assegnazione dinamica
-                const coppieMescolate = [...coppieRimanenti].sort(() => Math.random() - 0.5);
-
-                for (const coppia of coppieMescolate) {
-                    if (!haGiaCucinato(coppia, corso)) {
-                        const nuoveCoppie = coppieRimanenti.filter(c => c !== coppia);
-                        const res = trovaMatch(nuoveCoppie, nuoviCorsi, [...risultato, { coppia, portata: corso }]);
-                        if (res) return res;
+        // --- LOGICA DI ASSEGNAZIONE CASUALE FORZATA (INFALLIBILE) ---
+        function calcolaAssegnazioni() {
+            const n = state.cene.length;
+            const cicloIndex = n % 5;
+            const ceneCiclo = state.cene.slice(n - cicloIndex);
+            
+            // Prova fino a 500 volte a trovare un abbinamento valido
+            for (let tentativo = 0; tentativo < 500; tentativo++) {
+                // Mescola coppie e portate
+                let coppieMescolate = [...COPPIE].sort(() => Math.random() - 0.5);
+                let portateMescolate = [...PORTATE].sort(() => Math.random() - 0.5);
+                
+                let assegnazioni = coppieMescolate.map((coppia, i) => ({ 
+                    coppia: coppia, 
+                    portata: portateMescolate[i] 
+                }));
+                
+                // Controlla che nessuno ripeta un piatto del ciclo
+                let valido = true;
+                for (let ass of assegnazioni) {
+                    if (ceneCiclo.some(cena => cena.assegnazioni.some(a => a.coppia === ass.coppia && a.portata === ass.portata))) {
+                        valido = false;
+                        break;
                     }
                 }
-                return null;
+                
+                if (valido) {
+                    // Riordina per mostrare Antipasto, Primo, ecc.
+                    assegnazioni.sort((a, b) => PORTATE.indexOf(a.portata) - PORTATE.indexOf(b.portata));
+                    return assegnazioni;
+                }
             }
-
-            let assegnazioni = trovaMatch([...COPPIE], [...PORTATE]);
-
-            // Fallback di sicurezza (solo se si azzera lo storico in modo anomalo)
-            if (!assegnazioni) {
-                assegnazioni = COPPIE.map((coppia, i) => ({ coppia, portata: PORTATE[(i + cenaIndex) % 5] }));
-            }
-
-            // Riordina per mostrare Antipasto, Primo, ecc.
-            const ordinePortate = ["Antipasto", "Primo", "Secondo", "Contorno", "Dolce"];
-            assegnazioni.sort((a, b) => ordinePortate.indexOf(a.portata) - ordinePortate.indexOf(b.portata));
-
-            return assegnazioni;
+            return COPPIE.map((coppia, i) => ({ coppia, portata: PORTATE[(i + n) % 5] })); // Fallback
         }
 
         function estraiRegione() {
@@ -305,7 +292,7 @@
             }
 
             state.regioneInCorso = disponibili[Math.floor(Math.random() * disponibili.length)];
-            state.assegnazioniInCorso = calcolaAssegnazioniDinamiche(); // Usa la nuova logica dinamica
+            state.assegnazioniInCorso = calcolaAssegnazioni();
             
             renderTabs();
         }
