@@ -1,4 +1,4 @@
-const CACHE_NAME = 'giro-italia-cache-v14'; // Ho messo v14 per forzare il reset
+const CACHE_NAME = 'giro-italia-cache-v15';
 
 self.addEventListener('install', (event) => {
     self.skipWaiting(); 
@@ -48,7 +48,6 @@ self.addEventListener('fetch', (event) => {
     }
 });
 
-// Aggiungi questo blocco per ricevere l'ordine di aggiornamento forzato
 self.addEventListener('message', (event) => {
     if (event.data && event.data.action === 'skipWaiting') {
         self.skipWaiting();
