@@ -1,4 +1,4 @@
-const CACHE_NAME = 'giro-italia-cache-v12'; // Cambia questo numero (v13, v14...) ad ogni grosso aggiornamento futuro
+const CACHE_NAME = 'giro-italia-cache-v13'; // Cambia questo numero (v13, v14...) ad ogni grosso aggiornamento futuro
 
 // Installazione: salva la pagina nella cache
 self.addEventListener('install', (event) => {
