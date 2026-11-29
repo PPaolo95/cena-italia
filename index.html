@@ -5,17 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Il Giro d'Italia a Tavola</title>
     
-    <!-- 🍎 META TAG PER IPHONE (PWA) -->
+    <!-- META TAG PER IPHONE (PWA) -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Giro Tavola">
-    <!-- Icona per iPhone (SVG inline con piatto di pasta) -->
     <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIwIiBmaWxsPSIjNkIxRjJBIi8+PHRleHQgeD0iNTAiIHk9IjcwIiBmb250LXNpemU9IjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjdGMUUzIiBmb250LWZhbWlseT0ic2VyaWYiPvCfjZ08L3RleHQ+PC9zdmc+">
 
-    <!-- 🤖 META TAG PER ANDROID (PWA) -->
+    <!-- META TAG PER ANDROID (PWA) -->
     <meta name="theme-color" content="#6B1F2A">
     <meta name="mobile-web-app-capable" content="yes">
-    <!-- Manifest per Android per l'installazione (SVG inline) -->
     <link rel="manifest" href='data:application/manifest+json,{"name":"Il Giro d%27Italia a Tavola","short_name":"Giro Tavola","start_url":"./","display":"standalone","background_color":"%23F7F1E3","theme_color":"%236B1F2A","icons":[{"src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIwIiBmaWxsPSIjNkIxRjJBIi8+PHRleHQgeD0iNTAiIHk9IjcwIiBmb250LXNpemU9IjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjdGMUUzIiBmb250LWZhbWlseT0ic2VyaWYiPvCfjZ08L3RleHQ+PC9zdmc+","sizes":"192x192","type":"image/svg+xml"},{"src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIwIiBmaWxsPSIjNkIxRjJBIi8+PHRleHQgeD0iNTAiIHk9IjcwIiBmb250LXNpemU9IjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjdGMUUzIiBmb250LWZhbWlseT0ic2VyaWYiPvCfjZ08L3RleHQ+PC9zdmc+","sizes":"512x512","type":"image/svg+xml"}]}'>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -65,7 +63,7 @@
             padding: 2rem; text-align: center; position: relative; box-shadow: 4px 4px 0 var(--primary); margin-bottom: 2rem;
         }
         .ticket::before { content: ''; position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px; border: 1px dashed var(--accent); pointer-events: none; }
-        .region-title { font-family: 'Playfair Display', serif; font-size: 3rem; color: var(--primary); margin: 1rem 0; }
+        .menu-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--primary); margin: 1rem 0; }
         .stamp {
             position: absolute; top: 20px; right: 20px; border: 3px solid var(--primary);
             color: var(--primary); padding: 4px 10px; font-weight: bold; text-transform: uppercase;
@@ -89,8 +87,9 @@
         }
         .menu-row:hover { background-color: #f0eadd; }
         .menu-portata { font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--secondary); font-size: 0.85rem; }
-        .menu-hint { font-size: 0.7rem; font-style: italic; color: var(--primary); text-transform: none; letter-spacing: 0; display: block; margin-top: 2px; }
-        .menu-coppia { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: bold; }
+        .menu-regione { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--primary); font-weight: bold; display: block; margin-top: 4px; }
+        .menu-hint { font-size: 0.7rem; font-style: italic; color: var(--text); text-transform: none; letter-spacing: 0; display: block; margin-top: 4px; opacity: 0.7; }
+        .menu-coppia { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: bold; text-align: right; }
 
         .piatti-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
         .piatto-card { background: var(--card-bg); border: 1px solid var(--secondary); padding: 1rem; border-radius: 4px; position: relative; }
@@ -135,14 +134,14 @@
         <section id="tab-cena" class="tab-content active">
             <div id="cena-iniziale" style="text-align: center; margin-top: 2rem; display: none;">
                 <p style="margin-bottom: 2rem; font-size: 1.2rem;">Nessuna cena in programma. Siete pronti?</p>
-                <button class="btn" onclick="estraiRegione()">Estrai la regione</button>
+                <button class="btn" onclick="estraiMenu()">Estrai il menù</button>
             </div>
 
             <div id="cena-risultato" style="display: none;">
                 <div class="ticket">
-                    <div class="stamp" id="stamp-status">Estratta</div>
-                    <p style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; color: var(--secondary);" id="label-status">La regione è</p>
-                    <div class="region-title" id="display-regione">--</div>
+                    <div class="stamp" id="stamp-status">Estratto</div>
+                    <p style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; color: var(--secondary);" id="label-status">Il menù è</p>
+                    <div class="menu-title" id="display-title">Menù Itinerante</div>
                     <p style="font-size: 0.9rem; font-style: italic;" id="display-data">--</p>
                     
                     <div class="menu-list" id="menu-assignments"></div>
@@ -150,11 +149,10 @@
 
                 <div style="text-align: center; margin-top: 1rem;">
                     <button class="btn" id="btn-salva" onclick="salvaCena()" style="display: none;">Conferma e salva cena</button>
-                    <button class="btn btn-outline" id="btn-annulla" onclick="estraiRegione()" style="display: none;">Annulla / Riestrai</button>
+                    <button class="btn btn-outline" id="btn-annulla" onclick="estraiMenu()" style="display: none;">Annulla / Riestrai</button>
                     
-                    <button class="btn" id="btn-nuova" onclick="estraiRegione()" style="display: none;">Estrai una nuova cena</button>
+                    <button class="btn" id="btn-nuova" onclick="estraiMenu()" style="display: none;">Estrai un nuovo menù</button>
                     
-                    <button class="btn btn-secondary" id="btn-menu-completo" onclick="suggerisciMenuCompleto()">Suggerisci menù completo</button>
                     <button class="btn btn-outline" onclick="window.print()" style="margin-top: 10px; font-size: 0.9rem; padding: 8px;">Stampa Menù</button>
                 </div>
             </div>
@@ -220,7 +218,6 @@
         const PORTATE = ["Antipasto", "Primo", "Secondo", "Contorno", "Dolce"];
         const REGIONI = ["Abruzzo", "Basilicata", "Calabria", "Campania", "Emilia-Romagna", "Friuli-Venezia Giulia", "Lazio", "Liguria", "Lombardia", "Marche", "Molise", "Piemonte", "Puglia", "Sardegna", "Sicilia", "Toscana", "Trentino-Alto Adige", "Umbria", "Valle d'Aosta", "Veneto"];
 
-        // DATABASE PIATTI (Oltre 150 piatti tipici regionali)
         const PIATTI = [
             // ABRUZZO
             { nome: "Pizz'onta Abruzzese", regione: "Abruzzo", portata: "Antipasto" }, { nome: "Bruschetta alla Salsiccia di Fegato e Pecorino", regione: "Abruzzo", portata: "Antipasto" }, { nome: "Pallotte cacio e ova", regione: "Abruzzo", portata: "Antipasto" },
@@ -364,7 +361,7 @@
             { nome: "Torta della nonna", regione: "Classico italiano", portata: "Dolce" }
         ];
 
-        let state = { cene: [], regioneInCorso: null, assegnazioniInCorso: [] };
+        let state = { cene: [], menuInCorso: [] };
 
         async function init() {
             await caricaDaCloud();
@@ -373,9 +370,8 @@
             if (savedLocal) {
                 try {
                     const temp = JSON.parse(savedLocal);
-                    if (temp.regioneInCorso) {
-                        state.regioneInCorso = temp.regioneInCorso;
-                        state.assegnazioniInCorso = temp.assegnazioniInCorso;
+                    if (temp.menuInCorso && temp.menuInCorso.length > 0) {
+                        state.menuInCorso = temp.menuInCorso;
                     }
                 } catch(e) {}
             }
@@ -383,7 +379,7 @@
             renderTabs(); renderPiatti(); renderStorico(); renderStats();
             
             setInterval(async () => {
-                if (state.regioneInCorso) return;
+                if (state.menuInCorso.length > 0) return;
                 await caricaDaCloud();
                 renderTabs();
                 renderStorico();
@@ -446,33 +442,31 @@
             const btnSalva = document.getElementById('btn-salva');
             const btnAnnulla = document.getElementById('btn-annulla');
             const btnNuova = document.getElementById('btn-nuova');
-            const displayRegione = document.getElementById('display-regione');
             const displayData = document.getElementById('display-data');
             const container = document.getElementById('menu-assignments');
             const stamp = document.getElementById('stamp-status');
             const labelStatus = document.getElementById('label-status');
-            const btnMenuCompleto = document.getElementById('btn-menu-completo');
 
             container.innerHTML = '';
 
-            if (state.regioneInCorso && state.assegnazioniInCorso.length > 0) {
+            if (state.menuInCorso && state.menuInCorso.length > 0) {
                 cenaIniziale.style.display = 'none';
                 cenaRisultato.style.display = 'block';
                 btnSalva.style.display = 'block';
                 btnAnnulla.style.display = 'block';
                 btnNuova.style.display = 'none';
                 stamp.innerText = "In attesa";
-                labelStatus.innerText = "La regione è";
+                labelStatus.innerText = "Il menù itinerante è";
                 
-                displayRegione.innerText = state.regioneInCorso;
                 displayData.innerText = "In attesa di conferma...";
                 
-                state.assegnazioniInCorso.forEach(ass => {
+                state.menuInCorso.forEach(ass => {
                     container.innerHTML += `
-                        <div class="menu-row" onclick="apriModale('${ass.portata}', '${state.regioneInCorso}')">
+                        <div class="menu-row" onclick="apriModale('${ass.portata}', '${ass.regione}')">
                             <div>
                                 <div class="menu-portata">
                                     ${ass.portata}
+                                    <span class="menu-regione">${ass.regione}</span>
                                     <span class="menu-hint">(tocca per suggerimenti)</span>
                                 </div>
                             </div>
@@ -480,7 +474,6 @@
                         </div>
                     `;
                 });
-                btnMenuCompleto.setAttribute('onclick', `suggerisciMenuCompleto('${state.regioneInCorso}')`);
 
             } else if (state.cene.length > 0) {
                 cenaIniziale.style.display = 'none';
@@ -488,19 +481,19 @@
                 btnSalva.style.display = 'none';
                 btnAnnulla.style.display = 'none';
                 btnNuova.style.display = 'block';
-                stamp.innerText = "Confermata";
+                stamp.innerText = "Confermato";
                 labelStatus.innerText = "Prossima cena";
                 
                 const ultimaCena = state.cene[state.cene.length - 1];
-                displayRegione.innerText = ultimaCena.regione;
                 displayData.innerText = new Date(ultimaCena.data).toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
                 
                 ultimaCena.assegnazioni.forEach(ass => {
                     container.innerHTML += `
-                        <div class="menu-row" onclick="apriModale('${ass.portata}', '${ultimaCena.regione}')">
+                        <div class="menu-row" onclick="apriModale('${ass.portata}', '${ass.regione}')">
                             <div>
                                 <div class="menu-portata">
                                     ${ass.portata}
+                                    <span class="menu-regione">${ass.regione}</span>
                                     <span class="menu-hint">(tocca per suggerimenti)</span>
                                 </div>
                             </div>
@@ -508,7 +501,6 @@
                         </div>
                     `;
                 });
-                btnMenuCompleto.setAttribute('onclick', `suggerisciMenuCompleto('${ultimaCena.regione}')`);
 
             } else {
                 cenaIniziale.style.display = 'block';
@@ -516,39 +508,63 @@
             }
         }
 
-        function estraiRegione() {
-            const regioniUsate = state.cene.map(c => c.regione);
-            const disponibili = REGIONI.filter(r => !regioniUsate.includes(r));
+        function estraiMenu() {
+            // Trova le regioni già usate in passato
+            let tutteRegioniUsate = [];
+            state.cene.forEach(cena => {
+                cena.assegnazioni.forEach(ass => {
+                    if (ass.regione !== "Classico italiano") {
+                        tutteRegioniUsate.push(ass.regione);
+                    }
+                });
+            });
 
-            if (disponibili.length === 0) {
-                alert("Hai visitato tutta l'Italia! Azzera lo storico per ricominciare.");
-                return;
+            // Filtra quelle disponibili
+            let disponibili = REGIONI.filter(r => !tutteRegioniUsate.includes(r));
+            
+            // Se ne rimangono meno di 5, resetta il mazzo (o riempie con quelle meno usate)
+            if (disponibili.length < 5) {
+                disponibili = [...REGIONI]; // Semplice reset per non bloccare l'app
             }
 
-            state.regioneInCorso = disponibili[Math.floor(Math.random() * disponibili.length)];
-            state.assegnazioniInCorso = calcolaAssegnazioni();
+            // Prendi 5 regioni casuali
+            disponibili.sort(() => Math.random() - 0.5);
+            let regioniEstratte = disponibili.slice(0, 5);
+
+            // Mescola anche le portate
+            let portateMescolate = [...PORTATE].sort(() => Math.random() - 0.5);
+
+            // Accoppia una portata estratta a una regione estratta
+            let slots = regioniEstratte.map((r, i) => ({
+                regione: r,
+                portata: portateMescolate[i]
+            }));
+
+            // Assegna questi "slot" (portata + regione) alle 5 coppie, garantendo l'equità sulle portate
+            state.menuInCorso = calcolaAssegnazioni(slots);
             
-            localStorage.setItem('giroItaliaTavolaTemp', JSON.stringify({ regioneInCorso: state.regioneInCorso, assegnazioniInCorso: state.assegnazioniInCorso }));
+            localStorage.setItem('giroItaliaTavolaTemp', JSON.stringify({ menuInCorso: state.menuInCorso }));
             
             renderTabs();
         }
 
-        function calcolaAssegnazioni() {
+        function calcolaAssegnazioni(slots) {
             const n = state.cene.length;
             const cicloIndex = n % 5;
             const ceneCiclo = state.cene.slice(n - cicloIndex);
             
             for (let tentativo = 0; tentativo < 500; tentativo++) {
                 let coppieMescolate = [...COPPIE].sort(() => Math.random() - 0.5);
-                let portateMescolate = [...PORTATE].sort(() => Math.random() - 0.5);
                 
                 let assegnazioni = coppieMescolate.map((coppia, i) => ({ 
                     coppia: coppia, 
-                    portata: portateMescolate[i] 
+                    portata: slots[i].portata,
+                    regione: slots[i].regione
                 }));
                 
                 let valido = true;
                 for (let ass of assegnazioni) {
+                    // Controlla solo che la coppia non abbia già fatto questa portata nel ciclo corrente
                     if (ceneCiclo.some(cena => cena.assegnazioni.some(a => a.coppia === ass.coppia && a.portata === ass.portata))) {
                         valido = false;
                         break;
@@ -556,22 +572,29 @@
                 }
                 
                 if (valido) {
+                    // Ordina per far apparire Antipasto, Primo, ecc.
                     assegnazioni.sort((a, b) => PORTATE.indexOf(a.portata) - PORTATE.indexOf(b.portata));
                     return assegnazioni;
                 }
             }
-            return COPPIE.map((coppia, i) => ({ coppia, portata: PORTATE[(i + n) % 5] }));
+            // Fallback
+            return slots.map((slot, i) => ({ coppia: COPPIE[i], portata: slot.portata, regione: slot.regione })).sort((a, b) => PORTATE.indexOf(a.portata) - PORTATE.indexOf(b.portata));
         }
 
         async function salvaCena() {
-            if (!state.regioneInCorso) return;
-            const nuovaCena = { id: Date.now(), numero: state.cene.length + 1, data: new Date().toISOString(), regione: state.regioneInCorso, assegnazioni: state.assegnazioniInCorso };
-            state.cene.push(nuovaCena);
+            if (!state.menuInCorso || state.menuInCorso.length === 0) return;
             
+            const nuovaCena = { 
+                id: Date.now(), 
+                numero: state.cene.length + 1, 
+                data: new Date().toISOString(), 
+                assegnazioni: state.menuInCorso 
+            };
+            
+            state.cene.push(nuovaCena);
             await salvaSuCloud();
             
-            state.regioneInCorso = null; 
-            state.assegnazioniInCorso = [];
+            state.menuInCorso = [];
             localStorage.removeItem('giroItaliaTavolaTemp');
             
             alert("Cena salvata con successo! Ora è visibile a tutti.");
@@ -614,28 +637,6 @@
             document.getElementById('modal-suggerimenti').classList.add('active');
         }
 
-        function suggerisciMenuCompleto(regione) {
-            document.getElementById('modal-title').innerText = `Menù Completo - ${regione}`;
-            const list = document.getElementById('modal-piatti-list');
-            list.innerHTML = '';
-            PORTATE.forEach(portata => {
-                const piatto = prendiPiatti(portata, regione, 1)[0];
-                if (piatto) {
-                    const q = encodeURIComponent(`ricetta ${piatto.nome} ${piatto.regione !== 'Classico italiano' ? piatto.regione : ''}`);
-                    list.innerHTML += `
-                        <div style="border-bottom: 1px dotted var(--secondary); padding: 10px 0;">
-                            <div class="menu-portata" style="color: var(--secondary); font-size: 0.8rem; margin-bottom: 4px;">${portata}</div>
-                            <div class="piatto-nome" style="font-size: 1.2rem;">${piatto.nome}</div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 5px;">
-                                <span class="badge">${piatto.regione}</span>
-                                <a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener" style="color: var(--primary); font-size: 0.9rem;">Cerca ricetta &rarr;</a>
-                            </div>
-                        </div>`;
-                }
-            });
-            document.getElementById('modal-suggerimenti').classList.add('active');
-        }
-
         function chiudiModale() { document.getElementById('modal-suggerimenti').classList.remove('active'); }
 
         function renderPiatti() {
@@ -643,24 +644,24 @@
             const filter = document.getElementById('filter-portata').value;
             const container = document.getElementById('piatti-container');
             
-            let regioneAttuale = state.regioneInCorso;
-            if (!regioneAttuale && state.cene.length > 0) {
-                regioneAttuale = state.cene[state.cene.length - 1].regione;
+            let regioniAttuali = state.menuInCorso.length > 0 ? state.menuInCorso.map(a => a.regione) : [];
+            if (regioniAttuali.length === 0 && state.cene.length > 0) {
+                regioniAttuali = state.cene[state.cene.length - 1].assegnazioni.map(a => a.regione);
             }
 
             let filtrati = PIATTI.filter(p => p.nome.toLowerCase().includes(search) && (filter === 'Tutte' || p.portata === filter));
 
-            if (regioneAttuale) {
+            if (regioniAttuali.length > 0) {
                 filtrati.sort((a, b) => {
-                    if (a.regione === regioneAttuale) return -1;
-                    if (b.regione === regioneAttuale) return 1;
+                    if (regioniAttuali.includes(a.regione)) return -1;
+                    if (regioniAttuali.includes(b.regione)) return 1;
                     return 0;
                 });
             }
 
             container.innerHTML = '';
             filtrati.forEach(p => {
-                const isHighlight = p.regione === regioneAttuale;
+                const isHighlight = regioniAttuali.includes(p.regione);
                 const q = encodeURIComponent(`ricetta ${p.nome}`);
                 container.innerHTML += `
                     <div class="piatto-card" style="${isHighlight ? 'border-color: var(--primary); background: #FFF9F0;' : ''}">
@@ -679,11 +680,13 @@
             sortedCene.forEach(cena => {
                 const dataStr = new Date(cena.data).toLocaleDateString('it-IT');
                 let assegnazioniHtml = '';
-                cena.assegnazioni.forEach(a => { assegnazioniHtml += `<li>${a.portata}: <b>${a.coppia}</b></li>`; });
+                cena.assegnazioni.forEach(a => { 
+                    assegnazioniHtml += `<li>${a.portata} (<b>${a.regione}</b>): ${a.coppia}</li>`; 
+                });
                 container.innerHTML += `
                     <div style="background: var(--card-bg); border: 1px solid var(--secondary); margin-bottom: 1rem; border-radius: 4px; overflow: hidden;">
                         <div style="padding: 15px; background: var(--secondary); color: var(--bg-color); display: flex; justify-content: space-between;">
-                            <span>Cena n. ${cena.numero} - <b>${cena.regione}</b></span><span>${dataStr}</span>
+                            <span>Menù n. ${cena.numero}</span><span>${dataStr}</span>
                         </div>
                         <div style="padding: 15px;">
                             <ul style="margin-left: 20px; margin-bottom: 10px;">${assegnazioniHtml}</ul>
@@ -694,7 +697,7 @@
         }
 
         async function eliminaCena(id) {
-            if (confirm("Sei sicuro di voler eliminare questa cena? La regione tornerà disponibile per tutti.")) {
+            if (confirm("Sei sicuro di voler eliminare questa cena? Le regioni torneranno disponibili.")) {
                 state.cene = state.cene.filter(c => c.id !== id);
                 state.cene.forEach((c, index) => c.numero = index + 1);
                 await salvaSuCloud();
@@ -713,7 +716,16 @@
         }
 
         function renderStats() {
-            document.getElementById('stats-regioni').innerText = `Regioni visitate: ${state.cene.length} su 20`;
+            // Calcola regioni uniche usate
+            let regioniUsate = new Set();
+            state.cene.forEach(cena => {
+                cena.assegnazioni.forEach(ass => {
+                    if (ass.regione !== "Classico italiano") regioniUsate.add(ass.regione);
+                });
+            });
+
+            document.getElementById('stats-regioni').innerText = `Regioni visitate: ${regioniUsate.size} su 20`;
+            
             const tbody = document.getElementById('stats-body');
             tbody.innerHTML = '';
             let stats = {};
