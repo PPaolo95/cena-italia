@@ -461,12 +461,13 @@
                 displayData.innerText = "In attesa di conferma...";
                 
                 state.menuInCorso.forEach(ass => {
+                    const reg = ass.regione || 'Classico italiano';
                     container.innerHTML += `
-                        <div class="menu-row" onclick="apriModale('${ass.portata}', '${ass.regione}')">
+                        <div class="menu-row" onclick='apriModale("${ass.portata}", "${reg}")'>
                             <div>
                                 <div class="menu-portata">
                                     ${ass.portata}
-                                    <span class="menu-regione">${ass.regione}</span>
+                                    <span class="menu-regione">${reg}</span>
                                     <span class="menu-hint">(tocca per suggerimenti)</span>
                                 </div>
                             </div>
@@ -488,12 +489,14 @@
                 displayData.innerText = new Date(ultimaCena.data).toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
                 
                 ultimaCena.assegnazioni.forEach(ass => {
+                    // Retrocompatibilità: se manca ass.regione (vecchia cena), usa ultimaCena.regione
+                    const reg = ass.regione || ultimaCena.regione || 'Classico italiano';
                     container.innerHTML += `
-                        <div class="menu-row" onclick="apriModale('${ass.portata}', '${ass.regione}')">
+                        <div class="menu-row" onclick='apriModale("${ass.portata}", "${reg}")'>
                             <div>
                                 <div class="menu-portata">
                                     ${ass.portata}
-                                    <span class="menu-regione">${ass.regione}</span>
+                                    <span class="menu-regione">${reg}</span>
                                     <span class="menu-hint">(tocca per suggerimenti)</span>
                                 </div>
                             </div>
@@ -509,40 +512,31 @@
         }
 
         function estraiMenu() {
-            // Trova le regioni già usate in passato
             let tutteRegioniUsate = [];
             state.cene.forEach(cena => {
                 cena.assegnazioni.forEach(ass => {
-                    if (ass.regione !== "Classico italiano") {
-                        tutteRegioniUsate.push(ass.regione);
+                    const reg = ass.regione || cena.regione; // Retrocompatibilità
+                    if (reg && reg !== "Classico italiano") {
+                        tutteRegioniUsate.push(reg);
                     }
                 });
             });
 
-            // Filtra quelle disponibili
             let disponibili = REGIONI.filter(r => !tutteRegioniUsate.includes(r));
-            
-            // Se ne rimangono meno di 5, resetta il mazzo (o riempie con quelle meno usate)
             if (disponibili.length < 5) {
-                disponibili = [...REGIONI]; // Semplice reset per non bloccare l'app
+                disponibili = [...REGIONI];
             }
 
-            // Prendi 5 regioni casuali
             disponibili.sort(() => Math.random() - 0.5);
             let regioniEstratte = disponibili.slice(0, 5);
-
-            // Mescola anche le portate
             let portateMescolate = [...PORTATE].sort(() => Math.random() - 0.5);
 
-            // Accoppia una portata estratta a una regione estratta
             let slots = regioniEstratte.map((r, i) => ({
                 regione: r,
                 portata: portateMescolate[i]
             }));
 
-            // Assegna questi "slot" (portata + regione) alle 5 coppie, garantendo l'equità sulle portate
             state.menuInCorso = calcolaAssegnazioni(slots);
-            
             localStorage.setItem('giroItaliaTavolaTemp', JSON.stringify({ menuInCorso: state.menuInCorso }));
             
             renderTabs();
@@ -564,7 +558,6 @@
                 
                 let valido = true;
                 for (let ass of assegnazioni) {
-                    // Controlla solo che la coppia non abbia già fatto questa portata nel ciclo corrente
                     if (ceneCiclo.some(cena => cena.assegnazioni.some(a => a.coppia === ass.coppia && a.portata === ass.portata))) {
                         valido = false;
                         break;
@@ -572,12 +565,10 @@
                 }
                 
                 if (valido) {
-                    // Ordina per far apparire Antipasto, Primo, ecc.
                     assegnazioni.sort((a, b) => PORTATE.indexOf(a.portata) - PORTATE.indexOf(b.portata));
                     return assegnazioni;
                 }
             }
-            // Fallback
             return slots.map((slot, i) => ({ coppia: COPPIE[i], portata: slot.portata, regione: slot.regione })).sort((a, b) => PORTATE.indexOf(a.portata) - PORTATE.indexOf(b.portata));
         }
 
@@ -646,8 +637,10 @@
             
             let regioniAttuali = state.menuInCorso.length > 0 ? state.menuInCorso.map(a => a.regione) : [];
             if (regioniAttuali.length === 0 && state.cene.length > 0) {
-                regioniAttuali = state.cene[state.cene.length - 1].assegnazioni.map(a => a.regione);
+                const ultimaCena = state.cene[state.cene.length - 1];
+                regioniAttuali = ultimaCena.assegnazioni.map(a => a.regione || ultimaCena.regione);
             }
+            regioniAttuali = regioniAttuali.filter(r => r !== undefined);
 
             let filtrati = PIATTI.filter(p => p.nome.toLowerCase().includes(search) && (filter === 'Tutte' || p.portata === filter));
 
@@ -681,7 +674,8 @@
                 const dataStr = new Date(cena.data).toLocaleDateString('it-IT');
                 let assegnazioniHtml = '';
                 cena.assegnazioni.forEach(a => { 
-                    assegnazioniHtml += `<li>${a.portata} (<b>${a.regione}</b>): ${a.coppia}</li>`; 
+                    const reg = a.regione || cena.regione || 'Classico'; // Retrocompatibilità
+                    assegnazioniHtml += `<li>${a.portata} (<b>${reg}</b>): ${a.coppia}</li>`; 
                 });
                 container.innerHTML += `
                     <div style="background: var(--card-bg); border: 1px solid var(--secondary); margin-bottom: 1rem; border-radius: 4px; overflow: hidden;">
@@ -716,11 +710,11 @@
         }
 
         function renderStats() {
-            // Calcola regioni uniche usate
             let regioniUsate = new Set();
             state.cene.forEach(cena => {
                 cena.assegnazioni.forEach(ass => {
-                    if (ass.regione !== "Classico italiano") regioniUsate.add(ass.regione);
+                    const reg = ass.regione || cena.regione; // Retrocompatibilità
+                    if (reg && reg !== "Classico italiano") regioniUsate.add(reg);
                 });
             });
 
@@ -743,6 +737,17 @@
         document.addEventListener('keydown', function(e) { if (e.key === 'Escape') chiudiModale(); });
 
         init();
+
+        // --- REGISTRAZIONE DEL SERVICE WORKER PER GLI AGGIORNAMENTI AUTOMATICI ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker attivo!');
+                    })
+                    .catch(err => console.log('Errore ServiceWorker:', err));
+            });
+        }
     </script>
 </body>
 </html>
