@@ -738,14 +738,37 @@
 
         init();
 
-        // --- REGISTRAZIONE DEL SERVICE WORKER PER GLI AGGIORNAMENTI AUTOMATICI ---
+                // --- REGISTRAZIONE INTELLIGENTE DEL SERVICE WORKER ---
+        let refreshing = false;
         if ('serviceWorker' in navigator) {
+            // Se il Service Worker cambia (si aggiorna), ricarica la pagina in automatico
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!refreshing) {
+                    window.location.reload();
+                    refreshing = true;
+                }
+            });
+
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js')
-                    .then(registration => {
-                        console.log('ServiceWorker attivo!');
-                    })
-                    .catch(err => console.log('Errore ServiceWorker:', err));
+                navigator.serviceWorker.register('./sw.js').then(reg => {
+                    // Controlla gli aggiornamenti ogni volta che l'app torna in primo piano (es. riapri l'app)
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.visibilityState === 'visible') {
+                            reg.update();
+                        }
+                    });
+
+                    // Se trova un aggiornamento, avvisa l'utente
+                    reg.addEventListener('updatefound', () => {
+                        const newWorker = reg.installing;
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                // C'è una nuova versione! Forza il nuovo SW a prendere il controllo
+                                newWorker.postMessage({ action: 'skipWaiting' });
+                            }
+                        });
+                    });
+                }).catch(err => console.log('Errore ServiceWorker:', err));
             });
         }
     </script>
