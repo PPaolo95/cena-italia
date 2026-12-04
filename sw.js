@@ -1,4 +1,4 @@
-const CACHE_NAME = 'giro-italia-cache-v15';
+const CACHE_NAME = 'giro-italia-cache-v18';
 
 self.addEventListener('install', (event) => {
     self.skipWaiting(); 
