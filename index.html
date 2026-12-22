@@ -124,9 +124,10 @@
 <body>
 
     <header>
-        <h1>Il Giro d'Italia a Tavola <span style="font-size: 1rem; color: var(--secondary); font-weight: normal;">(v18)</span></h1>
+        <h1>Il Giro d'Italia a Tavola <span style="font-size: 1rem; color: var(--secondary); font-weight: normal;">(v19)</span></h1>
         <p class="subtitle">Cinque coppie, venti regioni, una sola certezza: si mangia</p>
         <div id="sync-status" class="sync-status" style="color: var(--secondary);">Connessione al cloud...</div>
+        <div id="auth-bar" style="margin-top: 8px; font-size: 0.85rem;"></div>
     </header>
 
     <nav>
@@ -181,17 +182,7 @@
 
         <section id="tab-storico" class="tab-content">
             <h2 style="font-family: 'Playfair Display'; color: var(--primary); margin-bottom: 1rem;">Le vostre cene</h2>
-            
-            <!-- SELETTORE VOTANTE -->
-            <div style="margin-bottom: 1rem; padding: 12px; background: var(--card-bg); border: 1px solid var(--secondary); border-radius: 4px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 2px 2px 0 rgba(0,0,0,0.05);">
-                <label for="votante-select" style="font-weight: 600; font-size: 0.95rem;">Stai votando come:</label>
-                <select id="votante-select" onchange="cambiaVotante(this.value)" style="padding: 8px; border-radius: 4px; border: 1px solid var(--primary); background: var(--bg-color); font-family: 'Inter'; font-weight: 600; color: var(--primary); flex-grow: 1; max-width: 250px; cursor: pointer;">
-                    <option value="">-- Scegli la tua coppia --</option>
-                </select>
-            </div>
-
-            <p style="font-size: 0.9rem; margin-bottom: 1rem; color: var(--secondary); font-style: italic;">Seleziona chi sei e tocca le stelle per dare il tuo voto a ogni portata. Tocca la media per vedere i voti degli altri.</p>
-            
+            <p style="font-size: 0.9rem; margin-bottom: 1rem; color: var(--secondary); font-style: italic;">Accedi per votare le portate. Viene mostrata solo la media.</p>
             <div id="storico-container"></div>
             <div style="margin-top: 2rem; text-align: center;">
                 <button class="btn btn-outline" onclick="azzeraTutto()">Azzera tutto lo storico</button>
@@ -228,12 +219,31 @@
         </div>
     </div>
 
+    <!-- MODAL LOGIN -->
+    <div class="modal-overlay" id="modal-login">
+        <div class="modal-content">
+            <button class="close-btn" onclick="chiudiLogin()">×</button>
+            <h3 style="font-family: 'Playfair Display'; color: var(--primary); margin-bottom: 1rem;">Accesso</h3>
+            <label for="login-coppia" style="font-weight:600; font-size:0.9rem;">La tua coppia</label>
+            <select id="login-coppia" onchange="onLoginCoppiaChange()" style="width:100%; padding:10px; margin:8px 0 16px 0; border:1px solid var(--secondary); border-radius:4px; background:var(--card-bg); font-family:'Inter';">
+                <option value="">-- Seleziona la tua coppia --</option>
+            </select>
+            <div id="login-step-2" style="display:none;">
+                <p id="login-hint" style="font-size:0.9rem; margin-bottom:10px; color:var(--secondary); font-style:italic;"></p>
+                <input type="password" id="login-password" placeholder="Password" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid var(--secondary); border-radius:4px; background:var(--card-bg); font-family:'Inter';">
+                <div id="login-confirm-wrap" style="display:none;">
+                    <input type="password" id="login-password-confirm" placeholder="Conferma password" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid var(--secondary); border-radius:4px; background:var(--card-bg); font-family:'Inter';">
+                </div>
+                <button class="btn" id="login-submit-btn" onclick="eseguiLogin()">Accedi</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const FIREBASE_URL = "https://cene-italia-default-rtdb.europe-west1.firebasedatabase.app"; 
 
         const COPPIE = ["Cona Pruneti", "Raspolini Serboli", "Ignesti Chiesi", "Goti Madonia", "Caiazzo Dini"];
         
-        // NUOVA DEFINIZIONE DEI RUOLI
         const RUOLI = [
             { id: "antipasto1", label: "Antipasto", macro: "Antipasto" },
             { id: "antipasto2", label: "Antipasto", macro: "Antipasto" },
@@ -388,17 +398,10 @@
         ];
 
         let state = { cene: [], menuInCorso: [] };
+        let loginAuthExists = false;
 
         async function init() {
-            const selectVotante = document.getElementById('votante-select');
-            COPPIE.forEach(c => {
-                selectVotante.innerHTML += `<option value="${c}">${c}</option>`;
-            });
-
-            const votanteSalvato = localStorage.getItem('coppiaVotante');
-            if (votanteSalvato) {
-                selectVotante.value = votanteSalvato;
-            }
+            aggiornaAuthBar();
 
             await caricaDaCloud();
             
@@ -423,13 +426,137 @@
             }, 15000);
         }
 
-        function cambiaVotante(valore) {
-            if (valore) {
-                localStorage.setItem('coppiaVotante', valore);
+        // --- AUTH ---
+        function getSlug(nome) {
+            return nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+        }
+
+        async function sha256Hex(text) {
+            if (window.crypto && crypto.subtle) {
+                const enc = new TextEncoder();
+                const buf = await crypto.subtle.digest('SHA-256', enc.encode(text));
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
             } else {
-                localStorage.removeItem('coppiaVotante');
+                let h = 5381;
+                for (let i = 0; i < text.length; i++) { h = ((h << 5) + h) + text.charCodeAt(i); h = h & 0xFFFFFFFF; }
+                return (h >>> 0).toString(16).padStart(8,'0');
             }
+        }
+
+        async function hashPassword(password, salt) {
+            return await sha256Hex(salt + password);
+        }
+
+        function generaSalt() {
+            const arr = new Uint8Array(16);
+            crypto.getRandomValues(arr);
+            return Array.from(arr).map(b => b.toString(16).padStart(2,'0')).join('');
+        }
+
+        async function getAuth(slug) {
+            try {
+                const res = await fetch(`${FIREBASE_URL}/auth/${encodeURIComponent(slug)}.json`);
+                if (!res.ok) return null;
+                return await res.json();
+            } catch (e) { console.error(e); return null; }
+        }
+
+        async function setAuth(slug, data) {
+            await fetch(`${FIREBASE_URL}/auth/${encodeURIComponent(slug)}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+        }
+
+        function aggiornaAuthBar() {
+            const bar = document.getElementById('auth-bar');
+            const coppia = localStorage.getItem('coppiaLoggata');
+            if (coppia) {
+                bar.innerHTML = `Sei connesso come <b>${coppia}</b> <button onclick="logout()" style="margin-left:10px; background:none; border:1px solid var(--primary); color:var(--primary); padding:4px 10px; border-radius:4px; cursor:pointer; font-size:0.8rem;">Esci</button>`;
+            } else {
+                bar.innerHTML = `<button onclick="apriLogin()" style="background:var(--primary); color:var(--bg-color); border:none; padding:6px 14px; border-radius:4px; cursor:pointer; font-size:0.85rem; font-weight:600;">Accedi per votare</button>`;
+            }
+        }
+
+        function apriLogin() {
+            const sel = document.getElementById('login-coppia');
+            if (sel.options.length <= 1) {
+                COPPIE.forEach(c => sel.innerHTML += `<option value="${c}">${c}</option>`);
+            }
+            sel.value = '';
+            document.getElementById('login-step-2').style.display = 'none';
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-password-confirm').value = '';
+            document.getElementById('modal-login').classList.add('active');
+        }
+
+        function chiudiLogin() {
+            document.getElementById('modal-login').classList.remove('active');
+        }
+
+        async function onLoginCoppiaChange() {
+            const coppia = document.getElementById('login-coppia').value;
+            const step2 = document.getElementById('login-step-2');
+            const hint = document.getElementById('login-hint');
+            const confirmWrap = document.getElementById('login-confirm-wrap');
+            const btn = document.getElementById('login-submit-btn');
+            if (!coppia) { step2.style.display = 'none'; return; }
+            step2.style.display = 'block';
+            const slug = getSlug(coppia);
+            const auth = await getAuth(slug);
+            if (document.getElementById('login-coppia').value !== coppia) return;
+            loginAuthExists = !!auth;
+            if (auth) {
+                hint.innerText = 'Inserisci la password della tua coppia.';
+                confirmWrap.style.display = 'none';
+                btn.innerText = 'Accedi';
+            } else {
+                hint.innerText = 'Primo accesso: imposta la password (min 4 caratteri).';
+                confirmWrap.style.display = 'block';
+                btn.innerText = 'Imposta password e accedi';
+            }
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-password-confirm').value = '';
+        }
+
+        async function eseguiLogin() {
+            const coppia = document.getElementById('login-coppia').value;
+            if (!coppia) { alert('Seleziona la tua coppia.'); return; }
+            const pwd = document.getElementById('login-password').value;
+            if (!pwd || pwd.length < 4) { alert('Inserisci una password di almeno 4 caratteri.'); return; }
+            const slug = getSlug(coppia);
+            try {
+                if (loginAuthExists) {
+                    const auth = await getAuth(slug);
+                    if (!auth) { alert('Errore di lettura. Riprova.'); return; }
+                    const hash = await hashPassword(pwd, auth.salt);
+                    if (hash !== auth.hash) { alert('Password errata.'); return; }
+                } else {
+                    const pwd2 = document.getElementById('login-password-confirm').value;
+                    if (pwd !== pwd2) { alert('Le password non coincidono.'); return; }
+                    const salt = generaSalt();
+                    const hash = await hashPassword(pwd, salt);
+                    await setAuth(slug, { salt, hash });
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Errore di connessione al cloud. Riprova.');
+                return;
+            }
+            localStorage.setItem('coppiaLoggata', coppia);
+            chiudiLogin();
+            aggiornaAuthBar();
             renderStorico();
+            renderStats();
+            alert(`Benvenuto ${coppia}!`);
+        }
+
+        function logout() {
+            localStorage.removeItem('coppiaLoggata');
+            aggiornaAuthBar();
+            renderStorico();
+            renderStats();
         }
 
         async function caricaDaCloud() {
@@ -449,7 +576,7 @@
                 } else if (data === null) {
                     state.cene = [];
                 }
-                statusEl.innerText = "☁️ Sincronizzato con il Cloud (v18)";
+                statusEl.innerText = "☁️ Sincronizzato con il Cloud (v19)";
                 statusEl.style.color = "var(--secondary)";
             } catch (e) {
                 console.error("Errore caricamento cloud:", e);
@@ -542,7 +669,7 @@
                 
                 ultimaCena.assegnazioni.forEach(ass => {
                     const reg = ass.regione || ultimaCena.regione || 'Classico italiano';
-                    const macro = ass.macro || ass.portata || 'Antipasto'; // retrocompatibilità
+                    const macro = ass.macro || ass.portata || 'Antipasto';
                     const label = ass.label || ass.portata || 'Antipasto';
                     
                     container.innerHTML += `
@@ -618,15 +745,13 @@
                 
                 let valido = true;
                 
-                // Controlla l'equità: ogni coppia deve fare al massimo 2 antipasti, 1 primo, 1 secondo, 1 dolce nel ciclo
                 for (let coppia of COPPIE) {
                     let countAntipasto = 0, countPrimo = 0, countSecondo = 0, countDolce = 0;
                     
-                    // Conta le assegnazioni passate nel ciclo
                     ceneCiclo.forEach(cena => {
                         cena.assegnazioni.forEach(a => {
                             if (a.coppia === coppia) {
-                                const m = a.macro || a.portata; // retrocompatibilità
+                                const m = a.macro || a.portata;
                                 if (m === "Antipasto") countAntipasto++;
                                 else if (m === "Primo") countPrimo++;
                                 else if (m === "Secondo" || m === "Contorno") countSecondo++;
@@ -635,7 +760,6 @@
                         });
                     });
                     
-                    // Conta le assegnazioni attuali in questa cena
                     const currentAss = assegnazioni.find(a => a.coppia === coppia);
                     if (currentAss) {
                         const m = currentAss.macro;
@@ -645,7 +769,6 @@
                         else if (m === "Dolce") countDolce++;
                     }
                     
-                    // Verifica i limiti
                     if (countAntipasto > 2 || countPrimo > 1 || countSecondo > 1 || countDolce > 1) {
                         valido = false;
                         break;
@@ -657,7 +780,6 @@
                 }
             }
             
-            // Fallback di sicurezza
             return slots.map((slot, i) => ({ coppia: COPPIE[i], macro: slot.macro, label: slot.label, id: slot.id, regione: slot.regione, voti: {} }));
         }
 
@@ -695,7 +817,6 @@
                     contorni = [...contorni, ...PIATTI.filter(p => p.portata === "Contorno" && p.regione === "Classico italiano")];
                 }
                 
-                // Prendi i primi 3 secondi e 2 contorni
                 risultati = [...secondi.slice(0, 3), ...contorni.slice(0, 2)];
             } else {
                 risultati = PIATTI.filter(p => p.portata === macro && p.regione === regione);
@@ -783,10 +904,9 @@
         }
 
         async function vota(cenaId, assIndex, punteggio) {
-            const votante = localStorage.getItem('coppiaVotante');
-            if (!votante) {
-                alert("Per favore, seleziona prima la tua coppia dal menu 'Stai votando come:' in alto!");
-                document.getElementById('votante-select').focus();
+            const coppia = localStorage.getItem('coppiaLoggata');
+            if (!coppia) {
+                apriLogin();
                 return;
             }
             
@@ -796,10 +916,10 @@
             const ass = cena.assegnazioni[assIndex];
             if (!ass.voti) ass.voti = {};
             
-            if (ass.voti[votante] === punteggio) {
-                ass.voti[votante] = 0; 
+            if (ass.voti[coppia] === punteggio) {
+                ass.voti[coppia] = 0; 
             } else {
-                ass.voti[votante] = punteggio;
+                ass.voti[coppia] = punteggio;
             }
             
             await salvaSuCloud();
@@ -811,7 +931,7 @@
             const container = document.getElementById('storico-container');
             container.innerHTML = state.cene.length === 0 ? '<p>Nessuna cena archiviata. Inizia ad estrarre!</p>' : '';
             const sortedCene = [...state.cene].reverse();
-            const votante = localStorage.getItem('coppiaVotante');
+            const coppiaLoggata = localStorage.getItem('coppiaLoggata');
             
             sortedCene.forEach(cena => {
                 const dataStr = new Date(cena.data).toLocaleDateString('it-IT');
@@ -824,21 +944,18 @@
                     let votoMio = 0;
                     let sommaVoti = 0;
                     let numVoti = 0;
-                    let dettagliVoti = [];
 
                     if (a.voti) {
-                        votoMio = a.voti[votante] || 0;
-                        COPPIE.forEach(c => {
-                            if (a.voti[c] > 0) {
-                                sommaVoti += a.voti[c];
+                        votoMio = coppiaLoggata ? (a.voti[coppiaLoggata] || 0) : 0;
+                        Object.values(a.voti).forEach(v => {
+                            if (v > 0) {
+                                sommaVoti += v;
                                 numVoti++;
-                                dettagliVoti.push(`${c}: ${a.voti[c]} stelle`);
                             }
                         });
                     } else if (a.voto) { 
                         sommaVoti = a.voto; 
                         numVoti = 1;
-                        dettagliVoti.push(`Voto unico: ${a.voto}`);
                     }
                     
                     let starsHtml = '<div class="stars-container" style="margin-top: 5px;">';
@@ -847,16 +964,15 @@
                     }
                     starsHtml += '</div>';
                     
-                    let mediaStr = numVoti > 0 ? `Media: ${(sommaVoti / numVoti).toFixed(1)} (${numVoti} voti)` : 'Nessun voto';
-                    let dettagliStr = dettagliVoti.length > 0 ? dettagliVoti.join('\\n') : 'Nessuno ha ancora votato.';
+                    let mediaStr = numVoti > 0 ? `Media: ${(sommaVoti / numVoti).toFixed(1)}` : 'Nessun voto';
 
                     assegnazioniHtml += `
                         <li style="margin-bottom: 15px; border-bottom: 1px dashed #ddd; padding-bottom: 10px; display: flex; flex-direction: column;">
                             <div style="font-size: 1.05rem; margin-bottom: 4px;"><b>${label}</b> (${reg}): ${a.coppia}</div>
                             <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                                 ${starsHtml}
-                                <span style="font-size: 0.8rem; color: var(--secondary); cursor: pointer; background: #eee; padding: 2px 8px; border-radius: 10px;" onclick="alert('Dettagli voti per ${label}:\\n\\n${dettagliStr}')">
-                                    ${mediaStr} <span style="font-size: 0.7rem;">ℹ️</span>
+                                <span style="font-size: 0.8rem; color: var(--secondary); background: #eee; padding: 2px 8px; border-radius: 10px;">
+                                    ${mediaStr}
                                 </span>
                             </div>
                         </li>
@@ -916,8 +1032,7 @@
             state.cene.forEach(cena => { 
                 cena.assegnazioni.forEach(ass => { 
                     if (stats[ass.coppia]) {
-                        const macro = ass.macro || ass.portata; // retrocompatibilità
-                        // Uniamo i vecchi contorni nei secondi
+                        const macro = ass.macro || ass.portata;
                         if (macro === "Contorno") stats[ass.coppia]["Secondo"]++;
                         else if (stats[ass.coppia][macro] !== undefined) stats[ass.coppia][macro]++;
                         
@@ -944,14 +1059,19 @@
                 row += `<td>${stats[coppia]["Secondo"]}</td>`;
                 row += `<td>${stats[coppia]["Dolce"]}</td>`;
                 
-                const media = stats[coppia].votiDati > 0 ? (stats[coppia].votiTatali / stats[coppia].votiDati).toFixed(1) : "-";
+                const media = stats[coppia].votiDati > 0 ? (stats[coppia].votiTotali / stats[coppia].votiDati).toFixed(1) : "-";
                 row += `<td><b>${media}</b></td></tr>`;
                 tbody.innerHTML += row;
             });
         }
 
-        window.onclick = function(event) { if (event.target === document.getElementById('modal-suggerimenti')) chiudiModale(); }
-        document.addEventListener('keydown', function(e) { if (e.key === 'Escape') chiudiModale(); });
+        window.onclick = function(event) {
+            if (event.target === document.getElementById('modal-suggerimenti')) chiudiModale();
+            if (event.target === document.getElementById('modal-login')) chiudiLogin();
+        }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') { chiudiModale(); chiudiLogin(); }
+        });
 
         init();
 
